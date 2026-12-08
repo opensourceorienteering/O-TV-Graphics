@@ -173,6 +173,7 @@ export class OGrafManager {
             colors: meta.colors,
             fonts: meta.fonts,
             approvedEventsOnly: meta.approvedEventsOnly === true,
+            hidden: meta.hidden === true,
             logoPreview: await readLookLogo(setDir, (meta as { logo?: unknown }).logo),
             templateCount: 0,
             source: root.imported ? 'imported' : 'built-in'

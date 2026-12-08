@@ -6,6 +6,7 @@
  * rules plus the operator's internet allowlist (Settings → Internet access for graphics).
  * Used by Electron's header hook and by the web server, so every output follows one rule.
  */
+import { DEV_SERVER_PORT } from '../devServerPort';
 
 export interface CspOptions {
   dev: boolean;
@@ -65,14 +66,14 @@ function appDirectives({ dev, webPort, wsPort }: CspOptions): Directives {
   const web = `http://localhost:${webPort}`;
   const socket = `ws://localhost:${wsPort}`;
   // The sealed preview frame always lives on 127.0.0.1 (a different origin from the UI)
-  const frame = dev ? [`http://127.0.0.1:${webPort}`, 'http://127.0.0.1:5175'] : [`http://127.0.0.1:${webPort}`];
+  const frame = dev ? [`http://127.0.0.1:${webPort}`, `http://127.0.0.1:${DEV_SERVER_PORT}`] : [`http://127.0.0.1:${webPort}`];
   return [
     ['default-src', ["'self'"]],
-    ['script-src', dev ? ["'self'", "'unsafe-inline'", 'http://localhost:5175', web, 'https://cdnjs.cloudflare.com'] : ["'self'", web, 'https://cdnjs.cloudflare.com']],
+    ['script-src', dev ? ["'self'", "'unsafe-inline'", `http://localhost:${DEV_SERVER_PORT}`, web, 'https://cdnjs.cloudflare.com'] : ["'self'", web, 'https://cdnjs.cloudflare.com']],
     ['style-src', ["'self'", "'unsafe-inline'", web, 'https://cdnjs.cloudflare.com']],
-    ['img-src', dev ? ["'self'", 'data:', 'http://localhost:5175', web] : ["'self'", 'data:', web]],
+    ['img-src', dev ? ["'self'", 'data:', `http://localhost:${DEV_SERVER_PORT}`, web] : ["'self'", 'data:', web]],
     ['font-src', ["'self'", 'data:', web]],
-    ['connect-src', dev ? ["'self'", socket, 'ws://localhost:5175', 'http://localhost:5175', web, 'https://cdnjs.cloudflare.com'] : ["'self'", socket, web, 'https://cdnjs.cloudflare.com']],
+    ['connect-src', dev ? ["'self'", socket, `ws://localhost:${DEV_SERVER_PORT}`, `http://localhost:${DEV_SERVER_PORT}`, web, 'https://cdnjs.cloudflare.com'] : ["'self'", socket, web, 'https://cdnjs.cloudflare.com']],
     ['media-src', ["'self'"]],
     ['worker-src', ["'self'", 'blob:']],
     ['frame-src', ["'self'", web, ...frame]],

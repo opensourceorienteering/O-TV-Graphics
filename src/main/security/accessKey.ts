@@ -4,6 +4,7 @@
  * This computer never does: the app's own windows, previews and a local OBS just work.
  * The operator can turn the requirement off in Settings → Remote access.
  */
+import { DEV_SERVER_PORT } from '../devServerPort';
 import { createHash, randomBytes, timingSafeEqual } from 'crypto';
 
 export interface RemoteAccessSettings {
@@ -61,7 +62,7 @@ export interface Caller {
 /** The origins of the app's own pages: file:// (the packaged app) and the web server's addresses */
 export function appOrigins({ webPort, dev, own }: { webPort: number; dev: boolean; own: string[] }): string[] {
   const hosts = ['localhost', '127.0.0.1', '[::1]', ...own.map((a) => (a.includes(':') ? `[${a}]` : a))];
-  const ports = dev ? [webPort, 5175] : [webPort];
+  const ports = dev ? [webPort, DEV_SERVER_PORT] : [webPort];
   return ['file://', ...hosts.flatMap((h) => ports.map((p) => `http://${h}:${p}`))];
 }
 

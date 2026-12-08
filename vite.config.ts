@@ -79,9 +79,10 @@ export default defineConfig({
     }
   },
   server: {
-    port: 5175,
-    // Electron windows and the development CSP use this port. Never silently move to
-    // another port while Electron loads an unrelated app already running on 5175.
+    // 5175, or the free port ./dev.sh picked (SPLIT_DEV_PORT). Electron windows and the
+    // development CSP use the same value (src/main/devServerPort.ts). Never silently move to
+    // another port while Electron loads an unrelated app already running on this one.
+    port: Number(process.env.SPLIT_DEV_PORT) || 5175,
     strictPort: true,
     host: '0.0.0.0' // Allow remote access from other machines on the network
   }

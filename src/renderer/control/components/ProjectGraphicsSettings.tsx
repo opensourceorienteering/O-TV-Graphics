@@ -55,7 +55,7 @@ export function TemplateSetPicker({
         onChange={(e) => onChange(e.target.value)}
         style={{ width: "100%", fontSize: "0.875rem" }}
       >
-        {sets.map((s) => (
+        {sets.filter((s) => !s.hidden || s.id === value).map((s) => (
           <option key={s.id} value={s.id}>
             {s.name} ({s.templateCount}  {tr("graphics)")}{s.approvedEventsOnly ? ` · ${tr("Only use at approved events")}` : ""} </option>
         ))}

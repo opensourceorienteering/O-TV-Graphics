@@ -188,15 +188,14 @@ the NDI name and frame rate in **Settings → Output defaults**.
 ### Run
 
 ```bash
-npm install
-npm run dev
+./dev.sh            # the app; dev server on 5175, or the next free port
+./dev.sh site       # the website as GitHub Pages publishes it, on 8000
 ```
 
-`npm install` downloads the NDI 6 SDK and builds the NDI addon. No separate NDI install is
-needed.
-
-> **VS Code terminals** set `ELECTRON_RUN_AS_NODE=1`, which stops Electron from opening a
-> window. Use `env -u ELECTRON_RUN_AS_NODE npm run dev`.
+The first run installs everything, including the NDI 6 SDK and the NDI addon; it reinstalls
+when `package-lock.json` changes. No separate NDI install is needed. `dev.sh` also works in VS
+Code terminals, which set `ELECTRON_RUN_AS_NODE=1` (that stops a plain `npm run dev` from
+opening a window: use `env -u ELECTRON_RUN_AS_NODE npm run dev` there).
 
 Only one Split Control runs at a time. A new `npm run dev` takes over from an older dev
 app, and a dev app quits when its dev server stops.
@@ -222,12 +221,10 @@ and Windows (x64) packages on GitHub, each on its own platform, because the NDI 
 be cross-compiled. It runs on pushes to `main`, on version tags (`v1.2.0`) and from the
 Actions tab.
 
-**To publish a release**, set the version in `package.json`, commit, then push a matching tag:
-
-```bash
-git tag v1.2.0
-git push origin v1.2.0
-```
+`./ship.sh` runs the type check and tests, then pushes `main` (it refuses with uncommitted
+changes or on another branch). **To publish a release**, run `./ship.sh release 1.2.0`: it sets
+the version in `package.json`, commits, and pushes a matching `v1.2.0` tag. `./ship.sh status`
+lists the latest builds.
 
 The build then creates a GitHub release with the installers and every look as a zip
 (`Split-Control-look-<set>.zip`), and the website's download
@@ -240,11 +237,7 @@ The website (downloads, looks, manual, developer guide with the preview tool, FA
 HTML in [`site/`](site/). [`scripts/build-site.sh`](scripts/build-site.sh) adds every look,
 zipped for download and unzipped for the preview, and
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes it to GitHub Pages when
-`site/` or a look changes on `main`. Try it locally:
-
-```bash
-scripts/build-site.sh _site && npx serve _site
-```
+`site/` or a look changes on `main`. Try it locally with `./dev.sh site`.
 
 See the [Build & Packaging Guide](docs/BUILD-PACKAGING.md) for local builds and
 club logos.

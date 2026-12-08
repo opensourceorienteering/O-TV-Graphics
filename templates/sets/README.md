@@ -32,6 +32,8 @@ website's Looks page and each release offer every set as a zip, made by
 - `"approvedEventsOnly": true` in `set.json` marks a federation look (`iof`, `cz`, `sof`):
   the app, the Looks page and the preview show "Only use at approved events". Set it on any
   look that copies an organisation's official graphics.
+- `"hidden": true` in `set.json` keeps a look out of the look pickers, the Looks page and
+  graphic search (`iof`, `cz`). An event that already uses it keeps it and still shows it as its look.
 - An imported set with the id of a built-in set is used instead of it until it is removed.
 - Graphic ids must be unique across every installed look; an import that clashes is refused.
 

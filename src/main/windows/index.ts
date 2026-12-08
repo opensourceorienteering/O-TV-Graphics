@@ -1,3 +1,4 @@
+import { DEV_SERVER_PORT } from "../devServerPort";
 import { graphicsWindowPreferences, guardWindow } from "./guards";
 import { registerOperatorWindow } from "../security/callers";
 import { devIconPath } from "../utils/appIdentity";
@@ -76,7 +77,7 @@ export function createMainWindow(): BrowserWindow {
 
   // Load the app
   if (isDev) {
-    window.loadURL("http://localhost:5175");
+    window.loadURL(`http://localhost:${DEV_SERVER_PORT}`);
     window.webContents.openDevTools();
   } else {
     // In production, files are in the asar archive
@@ -122,7 +123,7 @@ export function createGraphicsWindow(): BrowserWindow {
   if (isDev) {
     const { port, wsPort } = getConfig().general;
     window.loadURL(
-      `http://localhost:5175/graphics.html?webPort=${port}&wsPort=${wsPort}`,
+      `http://localhost:${DEV_SERVER_PORT}/graphics.html?webPort=${port}&wsPort=${wsPort}`,
     );
     // Open graphics DevTools only on demand; an inspector adds capture overhead.
   } else {

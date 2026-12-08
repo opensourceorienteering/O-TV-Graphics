@@ -253,6 +253,8 @@ export interface TemplateSetInfo {
   fonts?: string;
   /** Federation looks (IOF, ČO, Svensk Orientering): only for events approved to use them */
   approvedEventsOnly?: boolean;
+  /** set.json "hidden": left out of look pickers, the Looks page and graphic search; an event already using it keeps it */
+  hidden?: boolean;
   /** The look's own logo (set.json "logo") as a data URL, for previews in Plan */
   logoPreview?: string;
   templateCount: number;

@@ -3,6 +3,7 @@
  * Express server serving graphics HTML pages
  */
 
+import { DEV_SERVER_PORT } from '../devServerPort';
 import { additionFallbackPath } from '../templates/additionPaths';
 import { requireAccessKey } from '../security/accessGuard';
 import { localContext, remoteAccessSettings } from '../security/remoteAccess';
@@ -189,7 +190,7 @@ export class WebServer {
     this.app.get('/preview-frame', (req, res) => {
       const query = req.url.includes('?') ? req.url.substring(req.url.indexOf('?')) : '';
       if (isDev) {
-        res.redirect(`http://127.0.0.1:5175/preview-frame.html${query}`);
+        res.redirect(`http://127.0.0.1:${DEV_SERVER_PORT}/preview-frame.html${query}`);
         return;
       }
       const htmlPath = path.join(__dirname, '../../dist/preview-frame.html');
@@ -204,7 +205,7 @@ export class WebServer {
         // Preserve the original hostname for remote access
         const host = req.get('host') || 'localhost:5657';
         const hostname = host.split(':')[0];
-        const viteUrl = `http://${hostname}:5175/template-preview.html${req.url.includes('?') ? req.url.substring(req.url.indexOf('?')) : ''}`;
+        const viteUrl = `http://${hostname}:${DEV_SERVER_PORT}/template-preview.html${req.url.includes('?') ? req.url.substring(req.url.indexOf('?')) : ''}`;
         logger.debug('Redirecting to Vite dev server for preview', { viteUrl: withoutKey(viteUrl), originalHost: host });
         res.redirect(viteUrl);
       } else {
@@ -230,7 +231,7 @@ export class WebServer {
         // Preserve the original hostname for remote access
         const host = req.get('host') || 'localhost:5657';
         const hostname = host.split(':')[0];
-        const viteUrl = `http://${hostname}:5175/web-output.html${req.url.includes('?') ? req.url.substring(req.url.indexOf('?')) : ''}`;
+        const viteUrl = `http://${hostname}:${DEV_SERVER_PORT}/web-output.html${req.url.includes('?') ? req.url.substring(req.url.indexOf('?')) : ''}`;
         logger.debug('Redirecting to Vite dev server', { viteUrl: withoutKey(viteUrl), originalHost: host });
         res.redirect(viteUrl);
       } else {
@@ -261,7 +262,7 @@ export class WebServer {
         const hostname = host.split(':')[0];
         const queryParams = new URLSearchParams(req.query as any);
         queryParams.set('id', id);
-        const viteUrl = `http://${hostname}:5175/web-output.html?${queryParams.toString()}`;
+        const viteUrl = `http://${hostname}:${DEV_SERVER_PORT}/web-output.html?${queryParams.toString()}`;
         logger.debug('Redirecting to Vite dev server with ID', { viteUrl: withoutKey(viteUrl), originalHost: host, id });
         res.redirect(viteUrl);
       } else {

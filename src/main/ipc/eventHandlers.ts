@@ -1,3 +1,4 @@
+import { DEV_SERVER_PORT } from "../devServerPort";
 import { guardWindow } from "../windows/guards";
 import { registerOperatorWindow } from "../security/callers";
 import { timingControls } from '../data/timingScope';
@@ -602,7 +603,7 @@ export function registerEventHandlers(): void {
     monitors.set(kind, win);
     try {
       if (!app.isPackaged)
-        await win.loadURL(`http://localhost:5175/?monitor=${kind}`);
+        await win.loadURL(`http://localhost:${DEV_SERVER_PORT}/?monitor=${kind}`);
       else
         await win.loadFile(path.join(__dirname, "../../dist/index.html"), {
           search: `monitor=${kind}`,

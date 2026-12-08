@@ -17,10 +17,10 @@ export function graphicTitle(template: OGrafTemplateInfo): string {
   return template.addition ? template.manifest.name : template.desk?.label ?? template.manifest.name;
 }
 
-/** Every look, built-in first then imported, each by name, with its graphics by name */
+/** Every look except hidden ones, built-in first then imported, each by name, with its graphics by name */
 export function lookCards(sets: TemplateSetInfo[], templates: OGrafTemplateInfo[]): LookCard[] {
   return sets
-    .filter((s) => s.id !== CUSTOM_TEMPLATE_SET && s.id !== SYSTEM_TEMPLATE_SET)
+    .filter((s) => s.id !== CUSTOM_TEMPLATE_SET && s.id !== SYSTEM_TEMPLATE_SET && !s.hidden)
     .sort((a, b) => Number(a.source === 'imported') - Number(b.source === 'imported') || a.name.localeCompare(b.name))
     .map((set) => ({ set, graphics: templates.filter((t) => t.setId === set.id).sort(byName) }));
 }
@@ -45,7 +45,9 @@ export function searchGraphics(
 ): Array<{ template: OGrafTemplateInfo; lookName: string }> {
   const needle = query.trim().toLowerCase();
   if (!needle) return [];
+  const hidden = new Set(sets.filter((s) => s.hidden).map((s) => s.id));
   return templates
+    .filter((t) => !hidden.has(t.setId))
     .filter((t) => `${t.manifest.name} ${t.description || ''} ${t.manifest.id}`.toLowerCase().includes(needle))
     .sort(byName)
     .map((template) => ({

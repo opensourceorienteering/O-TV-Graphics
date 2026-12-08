@@ -19,6 +19,12 @@ describe('library model', () => {
   it('lists looks built-in first then imported, by name, without the custom set', () => {
     expect(lookCards(sets, templates).map((c) => c.set.id)).toEqual(['bold', 'standard', 'club']);
   });
+  it('leaves hidden looks and their graphics out of the cards and search', () => {
+    const withHidden = [...sets, { ...set('cz', 'ČO'), hidden: true }];
+    const all = [...templates, g('cz-strap', 'Name strap', 'cz', live)];
+    expect(lookCards(withHidden, all).map((c) => c.set.id)).toEqual(['bold', 'standard', 'club']);
+    expect(searchGraphics(all, withHidden, 'strap').map((r) => r.template.manifest.id)).toEqual(['std-strap', 'loose']);
+  });
   it('sorts each look graphics by name', () => {
     expect(lookCards(sets, templates).find((c) => c.set.id === 'standard')!.graphics.map((t) => t.manifest.id)).toEqual(['std-strap', 'std-results']);
   });
