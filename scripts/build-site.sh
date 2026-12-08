@@ -21,10 +21,27 @@ sed -i.bak -e "s#from './feeds.js'#from './feeds.js?v=$version'#" -e "s#from './
 rm -f "$out/preview/"*.bak
 "$root/scripts/zip-looks.sh" "$out/looks" > /dev/null
 
+# Looks with "hideOnWebsite": true in set.json (iof, cz) aren't offered here: no download, no
+# preview. The app still has them, and releases still attach their zips.
+hidden=()
+for meta in "$root"/templates/sets/*/set.json; do
+  node -e 'process.exit(JSON.parse(require("fs").readFileSync(process.argv[1], "utf-8")).hideOnWebsite === true ? 0 : 1)' "$meta" \
+    && hidden+=("$(basename "$(dirname "$meta")")")
+done
+node - "$out/looks/looks.json" ${hidden[@]+"${hidden[@]}"} <<'NODE'
+const fs = require('fs');
+const [file, ...hidden] = process.argv.slice(2);
+const data = JSON.parse(fs.readFileSync(file, 'utf-8'));
+data.looks = data.looks.filter((l) => !hidden.includes(l.id));
+fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+NODE
+for id in ${hidden[@]+"${hidden[@]}"}; do rm -f "$out/looks/$id.zip"; done
+
 # The preview loads graphics straight from the look folders, as the app serves them
 mkdir -p "$out/preview/templates"
 cp -R "$root/templates/sets" "$out/preview/templates/sets"
-node - "$root/templates/sets" "$out/preview/looks.json" <<'NODE'
+for id in ${hidden[@]+"${hidden[@]}"}; do rm -rf "$out/preview/templates/sets/$id"; done
+node - "$out/preview/templates/sets" "$out/preview/looks.json" <<'NODE'
 const fs = require('fs');
 const path = require('path');
 const [dir, target] = process.argv.slice(2);
