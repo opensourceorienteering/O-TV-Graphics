@@ -35,6 +35,22 @@ const assertActionSafe = (el, id) => {
     assert(over <= 0.5, `${id}: ${node.className || node.tagName} is ${Math.round(over)} px outside the action safe area (${Math.round(r.left)},${Math.round(r.top)}–${Math.round(r.right)},${Math.round(r.bottom)})`);
   }
 };
+// Looks whose straps have the club on a line of its own under the name
+const CLUB_BELOW = new Set(['bold']);
+const textBox = node => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect(); };
+const assertClubBelow = (el, id) => {
+  const name = el.shadowRoot.querySelector('.panel--strap .c-name'), club = el.shadowRoot.querySelector('.panel--strap .id-club');
+  if (!name || !club) return;
+  const a = textBox(name), b = textBox(club), size = parseFloat(getComputedStyle(name).fontSize);
+  assert(b.top + b.height / 2 > a.top + a.height / 2 + size / 2, `${id}: the club is not on the line under the name`);
+  assert(Math.abs(a.left - b.left) <= 3, `${id}: the club starts ${Math.round(b.left - a.left)} px from the start of the name`);
+};
+/** Does all of the text show? Measures the text itself: scrollWidth misses text that ends inside the padding, where it already gets its ellipsis. */
+const showsAll = node => {
+  const style = getComputedStyle(node), scale = node.getBoundingClientRect().width / node.offsetWidth;
+  return textBox(node).width / scale <= node.offsetWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) + 1;
+};
+const LONG = { name: 'Maximiliana Österreicher-Lindqvist', club: 'Orienteringsklubben Skogsluffarna' };
 const race = createRace({ firstStart: Date.parse('2026-11-03T10:00:00Z') });
 const timing = race.data(race.end, 'F');
 let sequence = 0;
@@ -93,6 +109,19 @@ for (const { manifest, folder } of catalogue) {
       try { await img.decode(); } catch { throw new Error(`Broken image: ${img.src}`); }
     }
     await capture(manifest.id);
+    if (CLUB_BELOW.has(manifest.v_olgrafik_set) && el.shadowRoot.querySelector('.panel--strap .c-id')) {
+      assertClubBelow(el, manifest.id);
+      await el.updateAction({ data: { ...data, ...LONG, runnerName: LONG.name, runnerClub: LONG.club, results: data.results.map((r, i) => (r.bib === first.bib || !i ? { ...r, ...LONG } : r)) } });
+      await document.fonts.ready;
+      await frames();
+      assertClubBelow(el, `${manifest.id} (long name)`);
+      for (const text of el.shadowRoot.querySelectorAll('.panel--strap :is(.c-name, .id-club)')) assert(showsAll(text), `${manifest.id}: "${text.textContent}" is cut off`);
+      const size = parseFloat(getComputedStyle(el.shadowRoot.querySelector('.panel--strap .c-name')).fontSize);
+      assert(size >= 36, `${manifest.id}: a long name shrinks to ${size} px`);
+      assertActionSafe(el, `${manifest.id} (long name)`);
+      await capture(`${manifest.id}-long`);
+      await el.updateAction({ data });
+    }
     result.steps = shown.v_totalSteps ?? el.steps ?? 1;
     if (result.steps > 1) {
       const next = await el.playAction({ delta: 1, skipAnimation: true });
