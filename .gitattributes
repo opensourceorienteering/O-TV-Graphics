@@ -1,0 +1,2 @@
+# The same line endings on Windows as everywhere else: tests compare generated files with the ones in Git
+* text=auto eol=lf

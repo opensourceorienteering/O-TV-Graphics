@@ -17,7 +17,7 @@ The sources built into Split Control are plugins too: **Liveresultat**
 ([`liveresultat/`](../src/main/data/timing/liveresultat)), **MeOS (information server)**,
 **MySQL/MariaDB (MeOS Online Protocol)**, which is the SQL profile
 [`meos-mop.yaml`](../src/main/data/timing/profiles/meos-mop.yaml), **IOF XML 3.0 file**, and
-**Trace / Track (GPS)**, an additional source for heart rate, pace and position
+**Tracetrack GPS** (Trace / Track), an additional source for heart rate, pace and position
 ([TRACE-TRACK.md](TRACE-TRACK.md)).
 Inside, Split Control knows no source's own format: everything arrives as the model below.
 

@@ -141,7 +141,7 @@ export const mopPlugin = sqlProfilePlugin(meosMopProfile, {
 export const traceTrackPlugin: TimingPlugin = {
   manifest: {
     id: 'trace-track',
-    name: 'Trace / Track (GPS)',
+    name: 'Tracetrack GPS',
     description: 'Heart rate, pace, speed and position from Trace / Track, next to the event\'s timing source (Plan → Additional sources)',
     version: TIMING_SDK_VERSION,
     sdk: '^1.0',

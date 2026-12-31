@@ -12,6 +12,13 @@ export const GROWTH = 1.1;
 export const MIN_TEXT_PX = 18;
 const TEXT = '.c-name, .c-label, .id-club, .hdr-title, .ftr-label';
 
+/** What shrinks together: the texts of a row, or of one cell where a look gives the cells lines of their own (Bold: the club under the name) */
+function lineOf(el) {
+  const row = el.closest('.row, .hdr, .ftr') || el.parentElement;
+  const cell = [...row.children].find(child => child.contains(el));
+  return cell && !['', 'auto'].includes(getComputedStyle(cell).gridRowStart) ? cell : row;
+}
+
 const px = (el) => parseFloat(getComputedStyle(el).fontSize) || 0;
 // scrollWidth is rounded: text a fraction of a pixel too wide still gets its ellipsis
 const overflows = (el) => el.scrollWidth > el.clientWidth;
@@ -64,7 +71,7 @@ export function fitLowerThird(root) {
   const floors = new Map();
   const lines = new Map();
   for (const el of texts) {
-    const line = el.closest('.row, .hdr, .ftr') || el.parentElement;
+    const line = lineOf(el);
     if (!lines.has(line)) lines.set(line, []);
     lines.get(line).push(el);
   }

@@ -1,4 +1,4 @@
-# Trace / Track (GPS) in Split Control
+# Tracetrack GPS: Trace / Track in Split Control
 
 [Trace / Track](https://github.com/opensourceorienteering/GPS-Trace-Track) tracks runners by GPS for
 orienteering TV. Split Control reads its data API and puts each runner's heart rate, pace, speed,
@@ -14,7 +14,7 @@ as results. See [Additional sources](TIMING-PLUGINS.md#additional-sources-gps-an
 1. **In Trace / Track Admin**, open the event › **Overview** › **Data for other software** and
    create a read key, named after Split Control. The key (`ttr_…`) is shown once: copy it. It reads
    only that event and stops working when you revoke it there. The panel also shows the **event ID**.
-2. **In Split Control**, **Settings → Data sources → Add data source**, type **Trace / Track (GPS)**:
+2. **In Split Control**, **Settings → Data sources → Add data source**, type **Tracetrack GPS**:
    - **Server**: `https://tracetrack.openorienteering.com`, or your own server's address.
    - **Event ID** and **Read key** from step 1. The key is stored in plain text in `config.json`,
      like other data source passwords.

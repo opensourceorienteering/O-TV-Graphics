@@ -303,9 +303,8 @@
 .panel--progress .gps-fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p, 0) * 1%); border-radius: inherit; background: var(--gps-accent); transition: width .9s ease; }
 .panel--progress .gps-bar.is-unknown .gps-fill { display: none; }
 .panel--progress .gps-leader { position: absolute; top: -5px; bottom: -5px; left: calc(var(--l, 0) * 1%); width: 3px; margin-left: -1.5px; background: currentColor; transition: left .9s ease; }
-.panel--progress .gps-leader-label { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 4px; white-space: nowrap; font-size: 15px; font-weight: 700; letter-spacing: .03em; opacity: .85; }
-/* a label near either end stays on the bar */
-.panel--progress .gps-bar[style*="--l:9"] .gps-leader-label, .panel--progress .gps-bar[style*="--l:8"] .gps-leader-label { left: auto; right: 0; transform: none; }
+/* the label stays on the bar: it starts at the mark at 0 %, is centred on it at 50 % and ends at it at 100 % */
+.panel--progress .gps-leader-label { position: absolute; top: 100%; left: 50%; transform: translateX(calc(var(--l, 0) * -1%)); transition: transform .9s ease; margin-top: 4px; white-space: nowrap; font-size: 15px; font-weight: 700; letter-spacing: .03em; opacity: .85; }
 
 /* GPS pace and heart rate: three readings side by side; the heart beats at the runner's rate */
 .panel--vitals .gps-vitals { display: flex; gap: 34px; align-items: flex-end; padding: 10px 22px 12px; }
