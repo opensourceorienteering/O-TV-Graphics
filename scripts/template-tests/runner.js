@@ -51,6 +51,18 @@ const showsAll = node => {
   return textBox(node).width / scale <= node.offsetWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) + 1;
 };
 const LONG = { name: 'Maximiliana Österreicher-Lindqvist', club: 'Orienteringsklubben Skogsluffarna' };
+/** The leader's label stays on the progress bar, by its mark, wherever on the course the leader is. */
+const assertLeaderLabel = async (el, data, id) => {
+  for (const at of [0, 4, 9, 30, 50, 79, 85, 97, 100]) {
+    await el.updateAction({ data: { ...data, x: { ...data.x, 'trace-track': { leaderName: LONG.name, leaderPercent: at } } }, skipAnimation: true });
+    await frames();
+    for (const move of el.shadowRoot.querySelector('.gfx').getAnimations({ subtree: true })) if (move instanceof CSSTransition) move.finish();
+    const [bar, mark, label] = ['.gps-bar', '.gps-leader', '.gps-leader-label'].map(part => el.shadowRoot.querySelector(part)?.getBoundingClientRect());
+    assert(label, `${id}: no leader at ${at} %`);
+    assert(label.left >= bar.left - 2 && label.right <= bar.right + 2, `${id}: the leader's label is ${Math.round(Math.max(bar.left - label.left, label.right - bar.right))} px outside the bar at ${at} %`);
+    assert(label.left <= mark.right + 2 && label.right >= mark.left - 2, `${id}: the leader's label is not by its mark at ${at} %`);
+  }
+};
 const race = createRace({ firstStart: Date.parse('2026-11-03T10:00:00Z') });
 const timing = race.data(race.end, 'F');
 let sequence = 0;
@@ -120,6 +132,10 @@ for (const { manifest, folder } of catalogue) {
       assert(size >= 36, `${manifest.id}: a long name shrinks to ${size} px`);
       assertActionSafe(el, `${manifest.id} (long name)`);
       await capture(`${manifest.id}-long`);
+      await el.updateAction({ data });
+    }
+    if (manifest.v_olgrafik_kind === 'gps-progress') {
+      await assertLeaderLabel(el, data, manifest.id);
       await el.updateAction({ data });
     }
     result.steps = shown.v_totalSteps ?? el.steps ?? 1;
